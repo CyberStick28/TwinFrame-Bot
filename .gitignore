@@ -1,0 +1,12 @@
+local_wifi.h
+**/build/
+sdkconfig
+sdkconfig.old
+managed_components/
+*.bin
+*.elf
+*.log
+*.mp4
+*.ogg
+.env*
+*.zip

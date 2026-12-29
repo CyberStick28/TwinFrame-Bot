@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f7">
+<title>桌面小智 · 小车遥控</title>
+<style>
+:root { color-scheme: light; font-family: Nunito, "Microsoft YaHei", system-ui, sans-serif; color: #183047; background: #f3f5f7; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; overscroll-behavior: none; }
+button { font: inherit; -webkit-tap-highlight-color: transparent; }
+main { width: min(100%, 460px); min-height: 100svh; margin: auto; padding: max(28px, env(safe-area-inset-top)) 26px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+h1 { font-size: 25px; letter-spacing: -.6px; margin: 0; font-weight: 800; }
+#connection { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; white-space: nowrap; color: #78848e; }
+#connection::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+#connection.online { color: #18886d; }
+.description { margin: 9px 0 0; color: #778490; font-size: 14px; }
+.control { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 0; min-height: 390px; }
+#motion { margin: 0 0 22px; font-size: 19px; font-weight: 700; min-height: 27px; }
+.joystick-wrap { position: relative; padding: 25px; }
+.joystick { --size: clamp(210px, 65vw, 290px); width: var(--size); height: var(--size); position: relative; border-radius: 50%; background: radial-gradient(circle at 42% 35%, #fff 0%, #f4f7f9 72%); border: 1px solid #dce4eb; box-shadow: inset 0 2px 5px #fff, 0 18px 46px #273e5010; touch-action: none; user-select: none; -webkit-user-select: none; }
+.joystick::before { content: ""; position: absolute; inset: 18%; border: 1px dashed #d7e0e7; border-radius: 50%; }
+.axis { position: absolute; background: #e3e9ee; pointer-events: none; }
+.axis.horizontal { left: 9%; top: 50%; width: 82%; height: 1px; }
+.axis.vertical { top: 9%; left: 50%; height: 82%; width: 1px; }
+.direction { position: absolute; color: #8a98a4; font-size: 12px; pointer-events: none; }
+.direction.front { top: -2px; left: 50%; transform: translateX(-50%); }
+.direction.back { bottom: -2px; left: 50%; transform: translateX(-50%); }
+.direction.left { left: 0; top: 50%; transform: translateY(-50%); }
+.direction.right { right: 0; top: 50%; transform: translateY(-50%); }
+#knob { position: absolute; left: 50%; top: 50%; width: 82px; height: 82px; padding: 0; border: 1px solid #37526b; border-radius: 50%; background: radial-gradient(circle at 35% 24%, #355873, #19354e 70%); box-shadow: 0 10px 18px #17314930, inset 0 1px 2px #ffffff45; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))); transition: transform 130ms ease-out, opacity 130ms; touch-action: none; cursor: grab; outline-offset: 5px; }
+#knob::after { content: ""; position: absolute; width: 13px; height: 13px; border: 2px solid #bcd5e6; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+#knob[aria-disabled="true"] { opacity: .42; cursor: default; }
+#knob.dragging { transition: none; cursor: grabbing; }
+.hint { text-align: center; margin: 22px 0 0; font-size: 14px; color: #6d7f8e; }
+footer { padding-top: 8px; }
+#stop { width: 100%; min-height: 58px; border: 1px solid #e4c5c5; background: #fff; border-radius: 17px; color: #b44646; font-size: 18px; font-weight: 800; cursor: pointer; touch-action: manipulation; display: flex; align-items: center; justify-content: center; gap: 11px; }
+#stop::before { content: ""; width: 15px; height: 15px; background: currentColor; border-radius: 3px; }
+#stop:active { background: #faeded; }
+#notice { min-height: 20px; margin: 13px 0 0; text-align: center; color: #7b8995; font-size: 12px; line-height: 1.7; }
+@media (max-height: 620px) { main { padding-top: 16px; } .control { min-height: 315px; padding: 14px 0; } .joystick { --size: 210px; } #motion { margin-bottom: 12px; } .hint { margin-top: 8px; } }
+.modes { display:flex; gap:10px; margin-top:20px; }
+.modes button { flex:1; min-height:46px; border:1px solid #cdd8e1; border-radius:12px; color:#496174; background:#fff; cursor:pointer; }
+.modes button[aria-pressed="true"] { color:#fff; background:#234b68; border-color:#234b68; }
+#upper-mode[aria-pressed="true"] { background:#245a98; border-color:#245a98; }
+#phone-mode[aria-pressed="true"] { background:#70449c; border-color:#70449c; }
+.modes button:disabled { opacity:.45; cursor:default; }
+#authority { margin:12px 0 0; display:flex; flex-wrap:wrap; gap:8px; font-size:13px; min-height:30px; }
+.badge { display:inline-flex; align-items:center; gap:7px; padding:6px 11px; border-radius:999px; font-weight:700; line-height:1.4; }
+.badge::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; flex:none; }
+.badge.upper { color:#174d89; background:#e4eefb; }
+.badge.phone { color:#66368b; background:#f0e7f8; }
+.badge.online { color:#116747; background:#def4e8; }
+.badge.offline, .badge.pending { color:#526171; background:#e7ecf1; }
+.control { min-height:350px; }
+.guard-card { margin-top:8px; padding:9px 11px; border:1px solid #dce4eb; border-radius:12px; background:#fff; font-size:12px; line-height:1.65; color:#607383; }
+.guard-line { display:flex; align-items:center; flex-wrap:wrap; gap:3px 10px; }
+.guard-flag { font-weight:700; color:#607383; }
+.guard-flag.safe { color:#116747; }
+.guard-flag.off { color:#946319; }
+.guard-flag.locked { color:#b44646; }
+.guard-sub { color:#7b8995; font-size:11px; }
+#guard-unlock { margin-top:6px; padding:6px 10px; border:1px solid #e4c5c5; border-radius:8px; background:#fff; color:#a43d3d; font-size:12px; cursor:pointer; }
+#guard-feedback:empty { display:none; }
+#guard-feedback { margin:5px 0 0; color:#946319; }
+</style>
+</head>
+<body>
+<main>
+<header><h1>桌面小智</h1><span id="connection" role="status">连接中</span></header>
+<p class="description">小车遥控 · 上下体联动</p>
+<div class="modes" role="group" aria-label="控制模式">
+<button id="upper-mode" type="button" aria-pressed="false" disabled>上体控制</button>
+<button id="phone-mode" type="button" aria-pressed="false" disabled>手机控制</button>
+</div>
+<div id="authority" role="status"><span id="mode-status" class="badge pending">正在读取控制模式</span><span id="upper-status" class="badge pending">等待连接</span></div>
+<section class="guard-card" aria-label="桌面防跌落状态">
+<div class="guard-line"><span id="guard-enabled" class="guard-flag" role="status">保护状态读取中</span><span id="guard-lock" class="guard-flag">锁定状态：读取中</span></div>
+<div class="guard-line"><span id="guard-front">前：—</span><span id="guard-rear">后：—</span><span id="guard-base" class="guard-sub">桌面基准：—</span></div>
+<button id="guard-unlock" type="button" hidden>确认安全并解锁</button>
+<p id="guard-feedback" role="status"></p>
+</section>
+<section class="control" aria-label="摇杆控制">
+<p id="motion" aria-live="polite">等待连接</p>
+<div class="joystick-wrap">
+<span class="direction front">前</span><span class="direction back">后</span>
+<span class="direction left">左</span><span class="direction right">右</span>
+<div class="joystick" id="base">
+<span class="axis horizontal"></span><span class="axis vertical"></span>
+<button id="knob" type="button" aria-label="按住并拖动摇杆" aria-disabled="true"></button>
+</div>
+</div>
+<p class="hint">按住中央拖动，松手停车</p>
+</section>
+<footer>
+<button id="stop" type="button">停车</button>
+<p id="notice">正在连接小车</p>
+</footer>
+<details style="margin-top:20px"><summary>桌面防跌落设置</summary>
+<p>安装角度固定后，在安全平整桌面静止标定。前后双点不能覆盖全部侧边；保护开启时限制原地转向。当前参数仅为待调试值。</p>
+<form id="guard-form">
+<label style="display:block;margin:8px 0">前路减速偏差(mm) <input name="front_slow" type="number" value="20" min="0" max="2000" style="width:90px"></label><label style="display:block;margin:8px 0">前路停车偏差(mm) <input name="front_stop" type="number" value="50" min="0" max="2000" style="width:90px"></label><label style="display:block;margin:8px 0">后路减速偏差(mm) <input name="rear_slow" type="number" value="20" min="0" max="2000" style="width:90px"></label><label style="display:block;margin:8px 0">后路停车偏差(mm) <input name="rear_stop" type="number" value="50" min="0" max="2000" style="width:90px"></label><label style="display:block;margin:8px 0">解除回差(mm) <input name="hysteresis" type="number" value="5" min="0" max="2000" style="width:90px"></label><label style="display:block;margin:8px 0">数据超时(ms) <input name="stale" type="number" value="500" min="0" max="2000" style="width:90px"></label><label style="display:block;margin:8px 0">正常PWM上限(%) <input name="speed" type="number" value="35" min="0" max="2000" style="width:90px"></label><label style="display:block;margin:8px 0">减速PWM上限(%) <input name="slow_speed" type="number" value="20" min="0" max="2000" style="width:90px"></label><button type="button" data-op="save">保存参数并停车</button></form><p>
+<button data-op="calibrate_front">标定前路桌面</button> <button data-op="calibrate_rear">标定后路桌面</button></p><p>  <button data-op="ack">确认安全并解锁</button></p><p id="guard-message">防跌落保护始终开启。未标定或读数异常时不运动；解锁只解除锁定，车保持停车。保存或标定后重新选择控制模式。</p></details>
+<script>
+(() => {
+  let loaded=false, busy=false;
+  const $=id=>document.getElementById(id);
+  const enabled=$('guard-enabled'), lock=$('guard-lock'), unlock=$('guard-unlock');
+  const feedback=$('guard-feedback'), message=$('guard-message');
+  async function refresh() {
+    try {
+      const response=await fetch('/api/guard',{cache:'no-store'});
+      if(!response.ok) throw Error('保护状态读取失败');
+      const d=await response.json();
+      if(typeof d.enabled!=='boolean' || typeof d.front_latched!=='boolean' || typeof d.rear_latched!=='boolean') throw Error('保护状态读取失败');
+      enabled.textContent=d.enabled?'防跌落：常开':'防跌落：状态异常';
+      enabled.className='guard-flag '+(d.enabled?'safe':'off');
+      const sides=[d.front_latched?'前路':'',d.rear_latched?'后路':''].filter(Boolean);
+      lock.textContent='锁定状态：'+(sides.length?sides.join('、')+'已锁定':'未锁定');
+      lock.className='guard-flag '+(sides.length?'locked':'safe');
+      unlock.hidden=!sides.length;
+      unlock.disabled=busy;
+      $('guard-front').textContent='前：'+(d.front_valid&&d.front_age<d.stale?d.front+' mm':'无效/过期');
+      $('guard-rear').textContent='后：'+(d.rear_valid&&d.rear_age<d.stale?d.rear+' mm':'无效/过期');
+      $('guard-base').textContent='桌面基准：'+(d.front_calibrated?d.front_base:'未标定')+' / '+(d.rear_calibrated?d.rear_base:'未标定')+' mm';
+      if(!loaded) {
+        for(const x of document.querySelectorAll('#guard-form input')) x.value=d[x.name];
+        loaded=true;
+      }
+    } catch(e) {
+      enabled.textContent='保护状态未知';enabled.className='guard-flag off';
+      lock.textContent='锁定状态：未知';lock.className='guard-flag off';
+      $('guard-front').textContent='前：—';$('guard-rear').textContent='后：—';
+      $('guard-base').textContent='桌面基准：—';unlock.disabled=true;
+    }
+  }
+  async function apply(op) {
+    if(busy)return;
+    busy=true;
+    window.dispatchEvent(new Event('guard-maintenance'));
+    const buttons=[...document.querySelectorAll('[data-op]'),unlock];
+    buttons.forEach(b=>b.disabled=true);
+    try {
+      const q=new URLSearchParams(new FormData($('guard-form')));q.set('op',op);
+      const response=await fetch('/api/guard',{method:'POST',body:q});
+      if(!response.ok)throw Error(await response.text());
+      const words={enable:'防跌落保护已启用',disable:'防跌落保护已关闭',ack:'保护锁定已解除',save:'参数已保存，保护保持开启',calibrate_front:'前路已标定，保护保持开启',calibrate_rear:'后路已标定，保护保持开启'};
+      message.textContent=(words[op]||'操作成功')+(op==='ack'?'，保护保持开启，车保持停车。请重新发出移动指令。':'，已停车。请重新选择控制模式，再发新指令。');
+      feedback.textContent=message.textContent;
+    } catch(e) {message.textContent='操作未完成：'+e.message;feedback.textContent=message.textContent;}
+    finally {busy=false;buttons.forEach(b=>b.disabled=false);await refresh();}
+  }
+  document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>apply(b.dataset.op));
+  unlock.onclick=()=>apply('ack');
+  refresh();setInterval(refresh,500);
+})();
+</script>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const knob=$('knob'), base=$('base'), connection=$('connection'), motion=$('motion'), notice=$('notice');
+  const upperButton=$('upper-mode'), phoneButton=$('phone-mode');
+  const modeStatus=$('mode-status'), upperStatus=$('upper-status');
+  let socket=null, ready=false, pointer=null, originX=0, originY=0, throttle=0, steer=0;
+  let lastAck=0, lastSend=0, retry=null, pendingMode=false;
+  let state={mode:'upper', upper_online:false, emergency:false};
+  const canDrive=()=>ready && state.mode==='phone' && !state.emergency && !pendingMode;
+  function paint() {
+    connection.textContent=ready?'已连接':'未连接';
+    connection.classList.toggle('online',ready);
+    knob.setAttribute('aria-disabled',String(!canDrive()));
+    upperButton.disabled=phoneButton.disabled=!ready || pendingMode;
+    upperButton.setAttribute('aria-pressed',String(ready && state.mode==='upper'));
+    phoneButton.setAttribute('aria-pressed',String(ready && state.mode==='phone'));
+    modeStatus.textContent=!ready?'等待连接':pendingMode?'正在切换，先停车':state.mode==='upper'?'当前：上体控制':'当前：手机控制';
+    modeStatus.className='badge '+(!ready || pendingMode?'pending':state.mode);
+    upperStatus.textContent=!ready?'等待连接':state.upper_online?'上体在线':'上体未连接';
+    upperStatus.className='badge '+(!ready?'pending':state.upper_online?'online':'offline');
+    if(!ready) motion.textContent='等待连接';
+    else if(state.emergency) motion.textContent='已停车并锁定';
+    else if(pendingMode) motion.textContent='正在切换';
+    else if(state.mode==='upper') motion.textContent=state.upper_online?'由上体控制':'等待上体连接';
+    else if(Math.hypot(throttle,steer)<.12) motion.textContent='已停车';
+    else {
+      const parts=[];
+      if(throttle>.16) parts.push('前进'); else if(throttle<-.16) parts.push('后退');
+      if(steer>.16) parts.push('右转'); else if(steer<-.16) parts.push('左转');
+      motion.textContent=parts.join(' · ') || '已停车';
+    }
+    notice.textContent=!ready?'请保持连接 Xiaozhi-C3 的 Wi-Fi':state.emergency?
+      '点击一个控制模式恢复；恢复后等待新指令':state.mode==='upper'?
+      '可切到手机控制接管；停车按钮始终有效':'按住摇杆拖动，松手停车；可切回上体控制';
+  }
+  function send(code) {
+    if(!socket || socket.readyState!==WebSocket.OPEN) return false;
+    if(socket.bufferedAmount>512) { socket.close(); return false; }
+    try {
+      const b=new ArrayBuffer(9), v=new DataView(b);
+      v.setUint8(0,code); v.setFloat32(1,code===1?throttle:0,true); v.setFloat32(5,code===1?steer:0,true);
+      socket.send(b); lastSend=Date.now(); return true;
+    } catch(_) {socket.close();return false;}
+  }
+  function release(notify=true) {
+    const old=pointer;pointer=null;throttle=steer=0;
+    knob.classList.remove('dragging');knob.style.setProperty('--dx','0px');knob.style.setProperty('--dy','0px');
+    if(old!==null && knob.hasPointerCapture(old)) knob.releasePointerCapture(old);
+    // Release only this phone owner. Never send a global stop on page close/poll.
+    if(notify!==false && old!==null) send(0);
+    paint();
+  }
+  function changeMode(mode) {
+    if(!ready || pendingMode) return;
+    release(); pendingMode=true; paint();
+    if(!send(mode==='upper'?2:3)) {pendingMode=false;paint();}
+  }
+  upperButton.addEventListener('click',()=>changeMode('upper'));
+  phoneButton.addEventListener('click',()=>changeMode('phone'));
+  $('stop').addEventListener('click',()=>{release(false);send(4);});
+  function reconnect() {
+    if(retry || document.hidden) return;
+    retry=setTimeout(()=>{retry=null;connect();},1000);
+  }
+  function connect() {
+    if(document.hidden || socket && (socket.readyState===0 || socket.readyState===1)) return;
+    ready=false;pendingMode=false;paint();
+    const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');socket=ws;
+    const opened=Date.now();
+    ws.onopen=()=>{if(socket===ws){lastAck=Date.now();release(false);send(5);}};
+    ws.onmessage=event=>{
+      if(socket!==ws) return;
+      let next;try {next=JSON.parse(event.data);} catch(_){ws.close();return;}
+      if(!['upper','phone'].includes(next.mode) || typeof next.emergency!=='boolean') {ws.close();return;}
+      lastAck=Date.now();
+      const changed=state.mode!==next.mode || next.emergency;
+      state=next;ready=true;
+      // Mode command is acknowledged only by its response; earlier release replies cannot re-enable dragging.
+      if(next.mode_ack===true) pendingMode=false;
+      if(changed || !next.ok) release(false);
+      paint();
+      if(!next.ok && next.mode==='phone' && !next.emergency) notice.textContent='另一页面正在控制，请先在那里松开摇杆';
+    };
+    ws.onclose=()=>{if(socket!==ws)return;socket=null;ready=false;pendingMode=false;release(false);paint();reconnect();};
+    ws.onerror=()=>ws.close();
+    setTimeout(()=>{if(socket===ws && !ready && Date.now()-opened>=2000)ws.close();},2500);
+  }
+  knob.addEventListener('pointerdown',e=>{
+    if(!canDrive() || pointer!==null || !e.isPrimary || e.button!==0)return;
+    e.preventDefault();pointer=e.pointerId;originX=e.clientX;originY=e.clientY;
+    knob.setPointerCapture(pointer);knob.classList.add('dragging');throttle=steer=0;send(1);
+  });
+  knob.addEventListener('pointermove',e=>{
+    if(e.pointerId!==pointer || !canDrive())return;e.preventDefault();
+    const radius=Math.max(1,(base.clientWidth-knob.offsetWidth)/2-10);
+    let dx=e.clientX-originX,dy=e.clientY-originY;const distance=Math.hypot(dx,dy);
+    if(distance>radius){dx*=radius/distance;dy*=radius/distance;}
+    knob.style.setProperty('--dx',dx+'px');knob.style.setProperty('--dy',dy+'px');
+    steer=dx/radius;throttle=-dy/radius;if(Math.hypot(steer,throttle)<.12)throttle=steer=0;
+    send(1);paint();
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])knob.addEventListener(name,e=>{if(e.pointerId===pointer)release();});
+  window.addEventListener('guard-maintenance',()=>release());
+  window.addEventListener('blur',()=>release());window.addEventListener('resize',()=>release());
+  window.addEventListener('pagehide',()=>{release();if(socket)socket.close();});
+  document.addEventListener('visibilitychange',()=>{release();if(document.hidden){if(socket)socket.close();}else connect();});
+  setInterval(()=>{
+    if(!socket || socket.readyState!==1)return;
+    if(Date.now()-lastAck>1200){release();socket.close();return;}
+    if(pointer!==null && canDrive())send(1);else if(Date.now()-lastSend>=250)send(5);
+  },50);
+  connect();
+})();
+</script>
+</body>
+</html>

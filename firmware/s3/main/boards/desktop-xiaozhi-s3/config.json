@@ -1,0 +1,22 @@
+{
+    "type": "desktop-xiaozhi-s3",
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "desktop-xiaozhi-s3",
+            "sdkconfig_append": [
+                "CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y",
+                "CONFIG_ESP_CONSOLE_SECONDARY_NONE=y",
+                "CONFIG_OLED_SSD1306_128X64=y"
+            ]
+        },
+        {
+            "name": "desktop-xiaozhi-s3-sh1106",
+            "sdkconfig_append": [
+                "CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y",
+                "CONFIG_ESP_CONSOLE_SECONDARY_NONE=y",
+                "CONFIG_OLED_SH1106_128X64=y"
+            ]
+        }
+    ]
+}

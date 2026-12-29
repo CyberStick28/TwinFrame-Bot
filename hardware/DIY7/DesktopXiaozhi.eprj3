@@ -1,0 +1,119 @@
+{
+  "name": "桌面小智_DIY7_手焊改进版",
+  "owner_uuid": "",
+  "creator_uuid": "",
+  "created_at": "2026-12-20 16:26:13",
+  "updated_at": "2026-12-20 16:26:13",
+  "modifier_uuid": "",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "0b9ac1a907f62e56",
+  "branch_uuid": "",
+  "pcb_count": 2,
+  "format": "folder",
+  "config": {
+    "defaultSheet": "0b9ac1a907f62e56",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  },
+  "profile": {
+    "boards": {
+      "671936b31b510334": {
+        "uuid": "671936b31b510334",
+        "title": "01_上体",
+        "zIndex": 1
+      },
+      "b6f752f3bb326b8e": {
+        "uuid": "b6f752f3bb326b8e",
+        "title": "02_下体",
+        "zIndex": 2
+      }
+    },
+    "schematics": {
+      "75bdd08e59b047fe": {
+        "uuid": "75bdd08e59b047fe",
+        "name": "Schematic1",
+        "board": "671936b31b510334",
+        "source": "",
+        "version": "1798531959242",
+        "updateTime": 1798531959242
+      },
+      "a4504f4c161aca16": {
+        "uuid": "a4504f4c161aca16",
+        "name": "Schematic2",
+        "board": "b6f752f3bb326b8e",
+        "source": "",
+        "version": "1798532050527",
+        "updateTime": 1798532050527
+      }
+    },
+    "sheets": {
+      "0708686918927a5f": {
+        "uuid": "0708686918927a5f",
+        "title": "01_上体原理图",
+        "schematic_uuid": "75bdd08e59b047fe",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798531959242",
+        "updateTime": 1798531959242
+      },
+      "ecd2fb3c51575f0d": {
+        "uuid": "ecd2fb3c51575f0d",
+        "title": "02_下体原理图",
+        "schematic_uuid": "a4504f4c161aca16",
+        "zIndex": 1,
+        "source": "",
+        "version": "1798532050527",
+        "updateTime": 1798532050527
+      }
+    },
+    "pcbs": {
+      "5fc4c5d2fccdf861": {
+        "uuid": "5fc4c5d2fccdf861",
+        "title": "PCB1",
+        "board": "671936b31b510334",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798532021927",
+        "updateTime": 1798532021927
+      },
+      "14130e9ee6f5602c": {
+        "uuid": "14130e9ee6f5602c",
+        "title": "PCB2",
+        "board": "b6f752f3bb326b8e",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1798532076069",
+        "updateTime": 1798532076069
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {},
+    "simSchematics": {},
+    "simulations": {}
+  }
+}
